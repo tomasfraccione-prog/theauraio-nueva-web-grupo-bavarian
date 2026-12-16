@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nueva Web Grupo Bavarian
 
-## Getting Started
+Sitio de Grupo Bavarian con buscador de autos 0 km y usados. Front en Next.js, datos en Supabase y deploy en Vercel.
 
-First, run the development server:
+- **Narrativa:** presentación institucional final (rama `renault-geely` de `bavarian-brochures`), sin el cierre dirigido a Geely.
+- **Estética:** Styleguide web v1 de Grupo Bavarian (Figma `BAVARIAN Oficial | Contenidos y Correos`, página Website).
+- **Estructura de búsqueda:** referencia de sportcarsgrupo.com.ar/usados, con filtros por modelo, año, km, combustible y transmisión.
+
+## Estado
+
+**Etapa 1 · Prototipo del front (actual).** Stock de ejemplo en `src/data/sample-vehicles.ts`. Las páginas leen todo a través de `src/lib/vehicles.ts`, que es lo único que cambia al conectar Supabase.
+
+**Etapa 2 · Backoffice.** Login del equipo, carga de vehículos por marca con fotos (Supabase Storage), estados publicado/reservado/vendido, destacados y leads. El esquema está en `supabase/schema.sql`.
+
+## Páginas
+
+| Ruta | Qué muestra |
+|---|---|
+| `/` | Hero con buscador, marcas, destacados, tipos, marcas del grupo, familia, por qué elegirnos, financiación y usados, reseñas, showrooms y contacto |
+| `/autos` | Listado con filtros en la URL (`?condicion=usado&marca=honda,toyota&orden=precio-asc`), orden y paginación |
+| `/autos/[slug]` | Ficha del vehículo: galería, precio, WhatsApp, prueba de manejo, showroom, ficha técnica, formulario y similares |
+| `/marcas/[slug]` | Landing por marca con su acento de color, showrooms, línea 0 km, usados y formulario |
+
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pendientes a validar con el cliente
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Número de WhatsApp comercial (`SITE.whatsapp` en `src/lib/catalog.ts`).
+- Dirección del showroom de Geely y su paleta.
+- Fotos reales del stock (hoy se muestra una silueta neutra, según el styleguide no se usan imágenes generadas).
+- Si se ofrece toma de usados y financiación/leasing tal como figura en la home.
+- Logo de Grupo Bavarian en SVG.

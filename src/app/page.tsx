@@ -1,103 +1,293 @@
 import Image from "next/image";
+import Link from "next/link";
+import LeadForm from "@/components/LeadForm";
+import SearchBox from "@/components/SearchBox";
+import VehicleCard from "@/components/VehicleCard";
+import { BRANCHES, BRANDS, CATEGORIES, FAMILY, REVIEWS, SITE } from "@/lib/catalog";
+import { waLink } from "@/lib/format";
+import { getAllVehicles, getVehicles, makesWithCount } from "@/lib/vehicles";
 
-export default function Home() {
+const mapsLink = (street: string, zone: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street}, ${zone}, Buenos Aires`)}`;
+
+export default async function Home() {
+  const all = await getAllVehicles();
+  const featured = (await getVehicles({ orden: "destacados" })).filter((v) => v.featured).slice(0, 4);
+  const makes = makesWithCount(all);
+  const items = all.map((v) => ({ c: v.condition, m: makes.find((m) => m.name === v.make)!.slug, k: v.category }));
+  const catCount = (slug: string) => all.filter((v) => v.category === slug).length;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      {/* Hero + buscador */}
+      <section className="relative overflow-hidden bg-navy text-white">
+        <Image src="/img/showrooms/honda-2.webp" alt="" fill priority sizes="100vw" className="object-cover object-center opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/75 to-navy/10" />
+        <div className="wrap relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-12 lg:py-28">
+          <div className="lg:col-span-7">
+            <p className="t-label text-white/70">Puerto Madero · Retiro</p>
+            <h1 className="t-display mt-4 max-w-[640px]">Tu próximo auto está en Puerto Madero.</h1>
+            <p className="t-body-l mt-5 max-w-[520px] text-white/85">
+              Honda, Hyundai, Jetour, GAC, Dongfeng y Geely en un solo lugar, con 0 km, usados seleccionados y postventa propia.
+            </p>
+            <div className="mt-8 hidden gap-3 sm:flex">
+              <Link href="/autos?condicion=0km" className="btn btn-light">Ver 0 km</Link>
+              <Link href="/autos?condicion=usado" className="btn btn-outline-light">Ver usados</Link>
+            </div>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <SearchBox items={items} makes={makes} categories={CATEGORIES.filter((c) => catCount(c.slug) > 0)} />
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      {/* Marcas (chips) */}
+      <section aria-labelledby="marcas-chips" className="bg-off-white">
+        <div className="wrap py-10 md:py-12">
+          <h2 id="marcas-chips" className="t-label text-gray-text">Marcas</h2>
+          <ul className="mt-4 grid grid-cols-3 gap-3 md:grid-cols-6 md:gap-4">
+            {BRANDS.map((b) => (
+              <li key={b.slug}>
+                <Link href={`/marcas/${b.slug}`} className="flex h-16 items-center justify-center rounded-[8px] bg-white text-[16px] font-bold transition hover:bg-black hover:text-white md:h-20 md:text-[18px]">
+                  {b.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Destacados */}
+      <section className="bg-off-white">
+        <div className="wrap pb-16 md:pb-24">
+          <div className="flex items-end justify-between gap-6">
+            <h2 className="t-h2">Destacados del stock</h2>
+            <Link href="/autos" className="hidden text-[15px] font-semibold underline underline-offset-4 md:inline">Ver los {all.length} autos</Link>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((v, i) => (
+              <VehicleCard key={v.id} v={v} priority={i < 2} />
+            ))}
+          </div>
+          <Link href="/autos" className="btn btn-outline mt-8 w-full md:hidden">Ver los {all.length} autos</Link>
+        </div>
+      </section>
+
+      {/* Categorías */}
+      <section className="bg-white">
+        <div className="wrap py-16 md:py-24">
+          <h2 className="t-h2">Buscá por tipo de auto</h2>
+          <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 md:gap-4">
+            {CATEGORIES.map((c) => {
+              const n = catCount(c.slug);
+              return (
+                <li key={c.slug}>
+                  {n > 0 ? (
+                    <Link href={`/autos?categoria=${c.slug}`} className="flex h-full flex-col justify-between gap-6 rounded-[8px] border border-gray-line p-5 transition hover:border-black">
+                      <span className="text-[17px] font-bold">{c.name}</span>
+                      <span className="text-[14px] text-gray-text">{n} {n === 1 ? "auto" : "autos"}</span>
+                    </Link>
+                  ) : (
+                    <div className="flex h-full flex-col justify-between gap-6 rounded-[8px] border border-gray-line p-5 text-gray-text">
+                      <span className="text-[17px] font-bold">{c.name}</span>
+                      <span className="text-[14px]">Sin stock por ahora</span>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Marcas del grupo */}
+      <section id="marcas" className="scroll-mt-24 bg-off-white">
+        <div className="wrap py-16 md:py-24">
+          <div className="max-w-[720px]">
+            <p className="t-label text-gray-text">{SITE.years} en el rubro</p>
+            <h2 className="t-h1 mt-3">Seis marcas, una misma forma de atender.</h2>
+            <p className="t-body-l mt-4 text-gray-text">
+              Marcas con décadas en el país y marcas recién llegadas, atendidas por el mismo equipo de venta y postventa.
+            </p>
+          </div>
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {BRANDS.map((b) => {
+              const branches = BRANCHES.filter((x) => x.brandSlug === b.slug && x.kind === "ventas");
+              return (
+                <li key={b.slug} className="card relative flex flex-col">
+                  {b.heroImage ? (
+                    <div className="relative aspect-[4/3]">
+                      <Image src={b.heroImage} alt={`Showroom de ${b.dealerName}`} fill sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+                    </div>
+                  ) : (
+                    <div className="flex aspect-[4/3] flex-col justify-end bg-navy p-6 text-white">
+                      <p className="t-label text-white/60">Nueva marca</p>
+                      <p className="mt-2 text-[40px] font-extrabold leading-none">{b.name}</p>
+                    </div>
+                  )}
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center gap-2.5">
+                      <span className="h-3 w-3 rounded-full" style={{ background: b.accent }} aria-hidden />
+                      <h3 className="t-h3">{b.dealerName}</h3>
+                    </div>
+                    <ul className="mt-3 space-y-1 text-[14px] text-gray-text">
+                      {branches.map((x) => (
+                        <li key={x.id}>{x.street} · {x.zone}</li>
+                      ))}
+                    </ul>
+                    <Link href={`/marcas/${b.slug}`} className="mt-6 self-start text-[15px] font-semibold underline underline-offset-4 after:absolute after:inset-0">
+                      Ver modelos {b.name}
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Familia */}
+      <section className="bg-graphite text-white">
+        <div className="wrap grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="t-label text-white/60">Nuestra historia</p>
+            <h2 className="t-h1 mt-3">Tres generaciones al frente.</h2>
+            <p className="t-body-l mt-5 text-white/80">
+              La historia empieza con León Guini. Su hijo Héctor fundó el grupo y hoy lo conduce junto a Mauro: {SITE.years.toLowerCase()} de una misma familia en el rubro.
+            </p>
+            <p className="mt-4 text-white/70">
+              Los dueños están en los concesionarios, conocen a los clientes y a los equipos de cada marca.
+            </p>
+          </div>
+          <ul className="grid grid-cols-3 gap-3 md:gap-5 lg:col-span-7">
+            {FAMILY.map((p) => (
+              <li key={p.name}>
+                <div className="relative aspect-[3/4] overflow-hidden rounded-[8px] bg-black">
+                  <Image src={p.photo} alt={p.name} fill sizes="(min-width: 1024px) 260px, 33vw" className="object-cover grayscale" />
+                </div>
+                <p className="mt-3 text-[15px] font-bold md:text-[17px]">{p.name}</p>
+                <p className="text-[13px] text-white/60 md:text-[14px]">{p.role}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Por qué comprar acá */}
+      <section className="bg-white">
+        <div className="wrap py-16 md:py-24">
+          <h2 className="t-h2 max-w-[640px]">Por qué elegir Grupo Bavarian</h2>
+          <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
+            {[
+              { t: "Te atienden los dueños", d: "Héctor y Mauro Guini son los únicos socios del grupo y están todos los días en los concesionarios." },
+              { t: "Postventa propia", d: "Centro de servicio en Barracas con repuestos y accesorios originales: la relación sigue después de la entrega." },
+              { t: "Cinco décadas de oficio", d: "Más de 50 años cumpliendo los estándares de venta y postventa de fabricantes internacionales." },
+            ].map((x) => (
+              <li key={x.t} className="border-t border-black pt-6">
+                <h3 className="t-h3">{x.t}</h3>
+                <p className="mt-3 text-gray-text">{x.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Financiación y usados */}
+      <section id="financiacion" className="scroll-mt-24 bg-off-white">
+        <div className="wrap grid gap-5 py-16 md:py-24 lg:grid-cols-2">
+          <div className="flex flex-col rounded-[8px] bg-bavarian p-8 text-white md:p-12">
+            <p className="t-label text-white/60">Financiación</p>
+            <h2 className="t-h2 mt-3">Financiación y leasing para 0 km y usados.</h2>
+            <p className="t-body-l mt-4 text-white/80">Un asesor revisa con vos las opciones según el auto, el anticipo y la cantidad de cuotas.</p>
+            <a href={waLink("Hola, quiero consultar opciones de financiación.")} target="_blank" rel="noopener" className="btn btn-light mt-8 self-start">
+              Consultar financiación
+            </a>
+          </div>
+          <div className="flex flex-col rounded-[8px] bg-black p-8 text-white md:p-12">
+            <p className="t-label text-white/60">Tu usado</p>
+            <h2 className="t-h2 mt-3">Tomamos tu usado como parte de pago.</h2>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+              {["Mandanos fotos y datos por WhatsApp.", "Te pasamos una cotización.", "La usás para tu próximo auto."].map((s, i) => (
+                <li key={s} className="rounded-[8px] bg-white/5 p-4">
+                  <span className="text-[13px] font-bold text-white/50">0{i + 1}</span>
+                  <p className="mt-2 text-[15px] leading-snug">{s}</p>
+                </li>
+              ))}
+            </ol>
+            <a href={waLink("Hola, quiero cotizar mi usado. Les paso los datos:")} target="_blank" rel="noopener" className="btn btn-outline-light mt-8 self-start">
+              Cotizar mi usado
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Reseñas */}
+      <section className="bg-white">
+        <div className="wrap py-16 md:py-24">
+          <h2 className="t-h2">Lo que dicen nuestros clientes</h2>
+          <p className="mt-3 text-gray-text">Reseñas de Google de clientes que compraron en nuestros concesionarios.</p>
+          <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+            {REVIEWS.map((r) => (
+              <li key={r.author} className="w-[85%] shrink-0 snap-start rounded-[8px] bg-off-white p-6 md:w-auto">
+                <p className="text-[15px] tracking-[0.2em] text-black" aria-label="5 de 5 estrellas">★★★★★</p>
+                <blockquote className="mt-3 text-[15px] leading-relaxed text-graphite">“{r.text}”</blockquote>
+                <div className="mt-5 flex items-center gap-3">
+                  <Image src={r.photo} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                  <p className="text-[14px] font-semibold">{r.author} <span className="font-normal text-gray-text">· Google</span></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Showrooms */}
+      <section id="showrooms" className="scroll-mt-24 bg-off-white">
+        <div className="wrap py-16 md:py-24">
+          <h2 className="t-h1">Nuestros showrooms</h2>
+          <div className="mt-10 grid gap-10 lg:grid-cols-3">
+            {[
+              { title: "Puerto Madero", items: BRANCHES.filter((b) => b.kind === "ventas" && b.zone === "Puerto Madero") },
+              { title: "La Recova de Posadas · Retiro", items: BRANCHES.filter((b) => b.zone === "Retiro") },
+              { title: "Postventa · Barracas", items: BRANCHES.filter((b) => b.kind === "postventa") },
+            ].map((g) => (
+              <div key={g.title}>
+                <h3 className="t-label text-gray-text">{g.title}</h3>
+                <ul className="mt-4 divide-y divide-gray-line border-y border-gray-line">
+                  {g.items.map((b) => (
+                    <li key={b.id} className="flex items-center justify-between gap-4 py-4">
+                      <div>
+                        <p className="font-bold">{b.name}</p>
+                        <p className="text-[14px] text-gray-text">{b.street}</p>
+                        {b.services && <p className="text-[13px] text-gray-text">{b.services.join(" · ")}</p>}
+                      </div>
+                      {!b.pending && (
+                        <a href={mapsLink(b.street, b.zone)} target="_blank" rel="noopener" className="shrink-0 text-[14px] font-semibold underline underline-offset-4">
+                          Cómo llegar
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contacto */}
+      <section id="contacto" className="scroll-mt-24 bg-navy text-white">
+        <div className="wrap grid gap-10 py-16 md:py-24 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="t-h1">¿Querés que te contactemos?</h2>
+            <p className="t-body-l mt-4 text-white/75">Dejanos tus datos y un asesor de la marca que elijas te escribe para coordinar una visita o una prueba de manejo.</p>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <LeadForm dark />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
+
