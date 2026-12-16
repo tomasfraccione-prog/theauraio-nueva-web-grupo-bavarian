@@ -54,15 +54,17 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           {/* Galería */}
           <div className="lg:col-span-7">
             <div className="overflow-hidden rounded-[8px]">
-              <VehiclePhoto src={v.photos[0]} alt={`${v.make} ${v.model} ${v.version}`} category={v.category} priority label="Fotos a cargar desde el backoffice" />
+              <VehiclePhoto src={v.photos[0]} alt={`${v.make} ${v.model} ${v.version}`} category={v.category} priority label="Foto a cargar desde el backoffice" />
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-3">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="overflow-hidden rounded-[6px]">
-                  <VehiclePhoto src={v.photos[i]} alt="" category={v.category} />
-                </div>
-              ))}
-            </div>
+            {v.photos.length > 1 && (
+              <div className="mt-3 grid grid-cols-4 gap-3">
+                {v.photos.slice(1, 5).map((src) => (
+                  <div key={src} className="overflow-hidden rounded-[6px]">
+                    <VehiclePhoto src={src} alt="" category={v.category} />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Resumen y acciones */}
@@ -73,7 +75,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
                 <p className="t-label text-gray-text">{brand ? brand.dealerName : v.make} · {v.condition === "0km" ? "0 km" : "Usado seleccionado"}</p>
               </div>
               <h1 className="t-h1 mt-3">{v.make} {v.model}</h1>
-              <p className="t-body-l mt-1 text-gray-text">{v.version}</p>
+              {v.version && <p className="t-body-l mt-1 text-gray-text">{v.version}</p>}
               <ul className="mt-5 flex flex-wrap gap-2 text-[14px]">
                 {[v.condition === "0km" ? "0 km" : String(v.year), ...(v.condition === "usado" ? [formatKm(v.km)] : []), TRANSMISSION_LABEL[v.transmission], FUEL_LABEL[v.fuel]].map((t) => (
                   <li key={t} className="rounded-full bg-white px-3 py-1.5 font-semibold">{t}</li>

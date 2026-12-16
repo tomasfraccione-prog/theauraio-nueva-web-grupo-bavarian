@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import HeroTitle from "@/components/HeroTitle";
 import LeadForm from "@/components/LeadForm";
 import SearchBox from "@/components/SearchBox";
 import VehicleCard from "@/components/VehicleCard";
@@ -26,7 +27,7 @@ export default async function Home() {
         <div className="wrap relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-12 lg:py-28">
           <div className="lg:col-span-7">
             <p className="t-label text-white/70">Puerto Madero · Retiro</p>
-            <h1 className="t-display mt-4 max-w-[640px]">Tu próximo auto está en Puerto Madero.</h1>
+            <HeroTitle />
             <p className="t-body-l mt-5 max-w-[520px] text-white/85">
               Honda, Hyundai, Jetour, GAC, Dongfeng y Geely en un solo lugar, con 0 km, usados seleccionados y postventa propia.
             </p>

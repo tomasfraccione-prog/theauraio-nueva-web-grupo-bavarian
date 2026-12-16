@@ -25,7 +25,7 @@ export default function VehicleCard({ v, priority = false }: { v: Vehicle; prior
             {v.model}
           </Link>
         </h3>
-        <p className="mt-1 text-[15px] text-gray-text">{v.version}</p>
+        {v.version && <p className="mt-1 text-[15px] text-gray-text">{v.version}</p>}
         <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-[14px] text-graphite">
           <li>{v.condition === "0km" ? "0 km" : v.year}</li>
           {v.condition === "usado" && <li>· {formatKm(v.km)}</li>}

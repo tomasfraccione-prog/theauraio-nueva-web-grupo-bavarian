@@ -82,6 +82,8 @@ export const BRANCHES: Branch[] = [
   { id: "jetour-recova", name: "Jetour Guini · La Recova", brandSlug: "jetour", kind: "ventas", street: "Carlos Pellegrini 1526", zone: "Retiro" },
   { id: "dongfeng-madero", name: "Dongfeng Guini", brandSlug: "dongfeng", kind: "ventas", street: "Juana Manso 501", zone: "Puerto Madero" },
   { id: "geely-madero", name: "Geely", brandSlug: "geely", kind: "ventas", street: "Dirección a confirmar", zone: "Puerto Madero", pending: true },
+  // Dirección tomada de las fotos de los usados (cartel "Usados Certificados" en el 1996). A confirmar.
+  { id: "usados-madero", name: "Usados seleccionados", brandSlug: null, kind: "ventas", street: "Av. Alicia Moreau de Justo 1996", zone: "Puerto Madero" },
   { id: "honda-barracas", name: "Postventa Honda Bavarian", brandSlug: "honda", kind: "postventa", street: "General Hornos 930/940", zone: "Barracas", services: ["Servicios", "Repuestos", "Accesorios"] },
 ];
 
