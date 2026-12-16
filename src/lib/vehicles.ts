@@ -1,10 +1,21 @@
 import { SAMPLE_VEHICLES } from "@/data/sample-vehicles";
+import { isSupabaseConfigured } from "./supabase/config";
+import { supabasePublic } from "./supabase/server";
+import { VEHICLE_SELECT, rowToVehicle, type VehicleRow } from "./vehicle-rows";
 import type { CategorySlug, Condition, Fuel, SortKey, Transmission, Vehicle, VehicleFilters } from "./types";
 
-// Capa de datos. Hoy lee el stock de ejemplo; cuando exista el backoffice,
-// estas funciones pasan a consultar Supabase sin cambiar las páginas.
+// Capa de datos del sitio. Con Supabase conectado lee el stock que carga el
+// backoffice; sin Supabase usa el stock de ejemplo.
 
 async function source(): Promise<Vehicle[]> {
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabasePublic()
+      .from("vehicles")
+      .select(VEHICLE_SELECT)
+      .in("status", ["publicado", "reservado"]);
+    if (error) throw new Error(`No se pudo leer el stock: ${error.message}`);
+    return (data as VehicleRow[]).map(rowToVehicle);
+  }
   return SAMPLE_VEHICLES.filter((v) => v.status === "publicado" || v.status === "reservado");
 }
 
@@ -54,11 +65,19 @@ export async function getVehicleBySlug(slug: string) {
 }
 
 export async function getSimilar(v: Vehicle, n = 3) {
-  const all = await source();
-  return all
-    .filter((x) => x.id !== v.id)
-    .map((x) => ({ x, s: (x.category === v.category ? 2 : 0) + (x.make === v.make ? 2 : 0) + (x.condition === v.condition ? 1 : 0) }))
-    .sort((a, b) => b.s - a.s)
+  const all = (await source()).filter((x) => x.id !== v.id);
+  // 0 km: solo la misma marca. Usados: cualquier marca, primero otros usados.
+  const pool = v.condition === "0km" ? all.filter((x) => norm(x.make) === norm(v.make)) : all;
+  return pool
+    .map((x) => ({
+      x,
+      s:
+        (x.condition === v.condition ? 4 : 0) +
+        (x.category === v.category ? 2 : 0) +
+        (x.make === v.make ? 1 : 0) +
+        (v.condition === "usado" && Math.abs(x.year - v.year) <= 2 ? 1 : 0),
+    }))
+    .sort((a, b) => b.s - a.s || Number(b.x.featured) - Number(a.x.featured))
     .slice(0, n)
     .map((r) => r.x);
 }

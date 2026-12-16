@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FUEL_LABEL, TRANSMISSION_LABEL } from "@/lib/catalog";
-import { formatKm, formatPrice, vehicleWaText, waLink } from "@/lib/format";
+import { formatKm, formatPrice, vehicleWaText, visitWaText, waLink } from "@/lib/format";
 import type { Vehicle } from "@/lib/types";
 import { WhatsAppIcon } from "./icons";
 
@@ -57,7 +57,8 @@ export default function FeaturedMonth({ items }: { items: FeaturedItem[] }) {
               <a href={waLink(vehicleWaText(v))} target="_blank" rel="noopener" className="btn btn-wa-solid px-6">
                 <WhatsAppIcon /> Consultar por WhatsApp
               </a>
-              <Link href={`/autos/${v.slug}`} className="btn btn-outline-light">Ver ficha</Link>
+              <a href={waLink(visitWaText(v))} target="_blank" rel="noopener" className="btn btn-outline-light">Coordinar visita</a>
+              <Link href={`/autos/${v.slug}`} className="btn btn-outline-light">Ver</Link>
             </div>
           </div>
 

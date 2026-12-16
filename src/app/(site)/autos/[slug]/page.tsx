@@ -5,7 +5,7 @@ import LeadForm from "@/components/LeadForm";
 import VehicleCard from "@/components/VehicleCard";
 import VehiclePhoto from "@/components/VehiclePhoto";
 import { FUEL_LABEL, TRANSMISSION_LABEL, getBranch, getBrand, getCategory } from "@/lib/catalog";
-import { formatKm, formatPrice, vehicleWaText, waLink } from "@/lib/format";
+import { formatKm, formatPrice, vehicleWaText, visitWaText, waLink } from "@/lib/format";
 import { getAllVehicles, getSimilar, getVehicleBySlug } from "@/lib/vehicles";
 
 export async function generateStaticParams() {
@@ -87,6 +87,9 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
                 {v.financeable && <p className="mt-2 text-[14px] text-gray-text">Con opciones de financiación. Consultá con tu asesor.</p>}
                 <div className="mt-6 grid gap-3">
                   <a href={waLink(vehicleWaText(v))} target="_blank" rel="noopener" className="btn btn-dark">Consultar por WhatsApp</a>
+                  <a href={waLink(visitWaText(v))} target="_blank" rel="noopener" className="btn btn-outline">
+                    Coordinar visita
+                  </a>
                   <a href={waLink(`${vehicleWaText(v)} Quiero coordinar una prueba de manejo.`)} target="_blank" rel="noopener" className="btn btn-outline">
                     Reservar una prueba de manejo
                   </a>
@@ -145,6 +148,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
         <section className="bg-white">
           <div className="wrap py-16">
             <h2 className="t-h2">También te puede interesar</h2>
+            <p className="mt-2 text-gray-text">{v.condition === "0km" ? `Más modelos 0 km de ${v.make}.` : "Otros usados seleccionados que pueden servirte."}</p>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {similar.map((s) => (
                 <VehicleCard key={s.id} v={s} />

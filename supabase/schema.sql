@@ -1,5 +1,6 @@
--- Esquema inicial para Supabase (Postgres). Lo usa el backoffice para cargar
--- stock y el front para leerlo. Se aplica en la etapa del backoffice.
+-- Esquema de Supabase (Postgres) para la web de Grupo Bavarian.
+-- El backoffice (/admin) carga el stock y el sitio lo lee.
+-- Orden: 1) este archivo, 2) supabase/seed.sql, 3) dar de alta al equipo (ver README).
 
 create type vehicle_condition as enum ('0km', 'usado');
 create type vehicle_fuel as enum ('nafta', 'diesel', 'hibrido', 'electrico');
@@ -15,6 +16,7 @@ create table brands (
   on_accent    text not null default '#FFFFFF',
   instagram    text,
   hero_image   text,
+  logo         text,
   tagline      text,
   sort_order   int not null default 0,
   active       boolean not null default true
@@ -100,4 +102,46 @@ create policy "stock visible" on vehicles for select using (status in ('publicad
 create policy "fotos de stock visible" on vehicle_photos for select
   using (exists (select 1 from vehicles v where v.id = vehicle_id and v.status in ('publicado', 'reservado')));
 create policy "crear leads" on leads for insert with check (true);
--- Las políticas de escritura para el equipo del backoffice se agregan con la autenticación.
+
+-- Equipo del backoffice --------------------------------------------------------
+-- Solo los usuarios cargados en `staff` pueden editar. Desactivar el registro
+-- público en Supabase (Authentication → Sign In / Providers → Allow new users to sign up).
+
+create table staff (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  name       text,
+  created_at timestamptz not null default now()
+);
+alter table staff enable row level security;
+
+create or replace function is_staff() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from staff where user_id = auth.uid());
+$$;
+
+create policy "el equipo se ve a sí mismo" on staff for select using (user_id = auth.uid());
+
+create policy "equipo lee todo el stock" on vehicles for select using (is_staff());
+create policy "equipo carga stock" on vehicles for insert with check (is_staff());
+create policy "equipo edita stock" on vehicles for update using (is_staff()) with check (is_staff());
+create policy "equipo borra stock" on vehicles for delete using (is_staff());
+
+create policy "equipo lee fotos" on vehicle_photos for select using (is_staff());
+create policy "equipo carga fotos" on vehicle_photos for insert with check (is_staff());
+create policy "equipo edita fotos" on vehicle_photos for update using (is_staff());
+create policy "equipo borra fotos" on vehicle_photos for delete using (is_staff());
+
+create policy "equipo lee leads" on leads for select using (is_staff());
+
+-- updated_at automático
+create or replace function touch_updated_at() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end; $$;
+create trigger vehicles_updated_at before update on vehicles for each row execute function touch_updated_at();
+
+-- Fotos en Storage ---------------------------------------------------------------
+insert into storage.buckets (id, name, public) values ('vehiculos', 'vehiculos', true)
+on conflict (id) do nothing;
+
+create policy "fotos públicas" on storage.objects for select using (bucket_id = 'vehiculos');
+create policy "equipo sube fotos" on storage.objects for insert with check (bucket_id = 'vehiculos' and is_staff());
+create policy "equipo borra fotos de storage" on storage.objects for delete using (bucket_id = 'vehiculos' and is_staff());

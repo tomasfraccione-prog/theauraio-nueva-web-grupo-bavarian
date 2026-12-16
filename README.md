@@ -10,7 +10,18 @@ Sitio de Grupo Bavarian con buscador de autos 0 km y usados. Front en Next.js, d
 
 **Etapa 1 · Prototipo del front (actual).** Stock de ejemplo en `src/data/sample-vehicles.ts`. Las páginas leen todo a través de `src/lib/vehicles.ts`, que es lo único que cambia al conectar Supabase.
 
-**Etapa 2 · Backoffice.** Login del equipo, carga de vehículos por marca con fotos (Supabase Storage), estados publicado/reservado/vendido, destacados y leads. El esquema está en `supabase/schema.sql`.
+**Etapa 2 · Backoffice (`/admin`).** Listado del stock con filtros por condición, marca, estado y búsqueda; alta y edición de vehículos con fotos (Supabase Storage), cambio de estado y destacados desde el listado, y baja con confirmación. Sin Supabase conectado funciona en modo demo: muestra el stock de ejemplo y no guarda.
+
+### Conectar Supabase
+
+1. En Vercel: Storage → Create Database → Supabase, y conectarlo a este proyecto. La integración carga `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. En el SQL Editor de Supabase, correr `supabase/schema.sql` y después `supabase/seed.sql` (marcas, sucursales, tipos y el stock de ejemplo).
+3. En Authentication → Sign In / Providers, desactivar «Allow new users to sign up».
+4. Crear cada usuario del equipo en Authentication → Users y sumarlo al backoffice:
+   `insert into staff (user_id, name) select id, 'Nombre' from auth.users where email = 'mail@grupobavarian.com.ar';`
+5. Redeploy. Desde ese momento el sitio lee el stock de Supabase y `/admin` pide login.
+
+`supabase/seed.sql` se regenera con `node --experimental-strip-types scripts/seed-sql.mts > supabase/seed.sql`.
 
 ## Páginas
 

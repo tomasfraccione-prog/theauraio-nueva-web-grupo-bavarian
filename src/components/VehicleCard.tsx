@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FUEL_LABEL, TRANSMISSION_LABEL, getBranch } from "@/lib/catalog";
-import { formatKm, formatPrice, vehicleWaText, waLink } from "@/lib/format";
+import { formatKm, formatPrice, vehicleWaText, visitWaText, waLink } from "@/lib/format";
 import type { Vehicle } from "@/lib/types";
 import VehiclePhoto from "./VehiclePhoto";
 import { WhatsAppIcon } from "./icons";
@@ -37,11 +37,14 @@ export default function VehicleCard({ v, priority = false }: { v: Vehicle; prior
           <p className="text-[20px] font-bold">{formatPrice(v)}</p>
           {branch && <p className="mt-1 text-[13px] text-gray-text">{branch.name} · {branch.zone}</p>}
           <div className="relative z-10 mt-4 grid grid-cols-[2fr_3fr] gap-2">
-            <Link href={href} className="btn btn-dark px-3">Ver auto</Link>
+            <Link href={href} className="btn btn-dark px-3">Ver</Link>
             <a href={waLink(vehicleWaText(v))} target="_blank" rel="noopener" className="btn btn-wa-solid px-3" aria-label={`Consultar por WhatsApp sobre ${v.make} ${v.model}`}>
               <WhatsAppIcon size={16} /> Consultar
             </a>
           </div>
+          <a href={waLink(visitWaText(v))} target="_blank" rel="noopener" className="btn btn-outline relative z-10 mt-2 w-full px-3">
+            Coordinar visita
+          </a>
         </div>
       </div>
     </article>

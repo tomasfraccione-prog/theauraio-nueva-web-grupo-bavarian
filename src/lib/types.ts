@@ -78,7 +78,10 @@ export interface Vehicle {
   featured: boolean;
   financeable: boolean;
   status: VehicleStatus;
+  /** URLs listas para mostrar. */
   photos: string[];
+  /** Rutas tal como se guardan (Storage o /img/...). Las usa el backoffice. */
+  photoPaths?: string[];
   specs: VehicleSpecs;
   equipment: string[];
   description: string;

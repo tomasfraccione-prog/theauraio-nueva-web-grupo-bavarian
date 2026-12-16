@@ -20,3 +20,8 @@ export function vehicleWaText(v: Vehicle) {
   const branch = getBranch(v.branchId);
   return `Hola, me interesa el ${v.make} ${v.model} ${v.version} ${v.condition === "0km" ? "0 km" : v.year} (ref. ${v.id})${branch ? ` de ${branch.name}` : ""}. ¿Me pasan más información?`;
 }
+
+export function visitWaText(v: Vehicle) {
+  const branch = getBranch(v.branchId);
+  return `Hola, quiero coordinar una visita para ver el ${v.make} ${v.model} ${v.version} ${v.condition === "0km" ? "0 km" : v.year} (ref. ${v.id})${branch ? ` en ${branch.name}, ${branch.street}` : ""}. ¿Qué días y horarios tienen disponibles?`;
+}
