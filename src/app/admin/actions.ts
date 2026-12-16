@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { BRANCHES, BRANDS, CATEGORIES } from "@/lib/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -35,6 +36,41 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
 export async function signOut() {
   if (isSupabaseConfigured) await (await supabaseServer()).auth.signOut();
   redirect(isSupabaseConfigured ? "/admin/login" : "/admin");
+}
+
+// --- Recuperar contraseña -------------------------------------------------------
+
+export type ResetState = (FormState & { sent?: boolean }) | undefined;
+
+export async function requestPasswordReset(_: ResetState, fd: FormData): Promise<ResetState> {
+  if (!isSupabaseConfigured) return { error: DEMO_MSG };
+  const email = String(fd.get("email") ?? "").trim();
+  if (!email) return { error: "Escribí tu mail." };
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/admin/auth/callback?next=/admin/nueva-clave`,
+  });
+  // Por seguridad, la respuesta es la misma exista o no el mail.
+  if (error && error.status === 429) return { error: "Se pidieron demasiados mails seguidos. Probá de nuevo en unos minutos." };
+  return { sent: true };
+}
+
+export async function updatePassword(_: FormState, fd: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured) return { error: DEMO_MSG };
+  const password = String(fd.get("password") ?? "");
+  const confirm = String(fd.get("confirm") ?? "");
+  if (password.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
+  if (password !== confirm) return { error: "Las contraseñas no coinciden." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") return { error: "Elegí una contraseña distinta de la anterior." };
+    if (error.code === "weak_password") return { error: "La contraseña es muy débil. Sumale largo, números o símbolos." };
+    return { error: "El link venció o ya se usó. Pedí uno nuevo desde «¿Olvidaste tu contraseña?»." };
+  }
+  redirect("/admin?clave=1");
 }
 
 // --- Vehículos ---------------------------------------------------------------

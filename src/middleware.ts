@@ -22,9 +22,11 @@ export async function middleware(req: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const isLogin = req.nextUrl.pathname.startsWith("/admin/login");
+  const path = req.nextUrl.pathname;
+  const isLogin = path.startsWith("/admin/login");
+  const isPublic = isLogin || path.startsWith("/admin/recuperar") || path.startsWith("/admin/auth/");
 
-  if (!user && !isLogin) {
+  if (!user && !isPublic) {
     const url = req.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";

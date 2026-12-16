@@ -45,6 +45,7 @@ export default async function AdminVehicles({ searchParams }: { searchParams: SP
       </div>
 
       {sp.guardado && <p role="status" className="mt-5 rounded-[12px] bg-[#e3f6ea] px-4 py-3 text-[14px] font-semibold text-[#0f6b34]">Vehículo guardado. Los cambios ya están en la web.</p>}
+      {sp.clave && <p role="status" className="mt-5 rounded-[12px] bg-[#e3f6ea] px-4 py-3 text-[14px] font-semibold text-[#0f6b34]">Contraseña actualizada.</p>}
       {sp.eliminado && <p role="status" className="mt-5 rounded-[12px] bg-[#f1f0ec] px-4 py-3 text-[14px] font-semibold">Vehículo eliminado.</p>}
 
       {/* Filtros */}

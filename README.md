@@ -16,7 +16,8 @@ Sitio de Grupo Bavarian con buscador de autos 0 km y usados. Front en Next.js, d
 
 1. En Vercel: Storage → Create Database → Supabase, y conectarlo a este proyecto. La integración carga `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Hecho.**
 2. Correr `supabase/setup.sql` (esquema + datos iniciales en una sola sentencia; sirve para el panel Query de Vercel). En el SQL Editor de Supabase también se pueden correr `schema.sql` y `seed.sql` por separado. **Ya aplicado en la base `grupo-bavarian-web` (São Paulo).**
-3. En Authentication → Sign In / Providers, desactivar «Allow new users to sign up».
+3. En Authentication → Sign In / Providers, desactivar «Allow new users to sign up». **Hecho.**
+   En Authentication → URL Configuration: Site URL = la URL del sitio y, en Redirect URLs, `https://<dominio>/admin/auth/callback**` (lo usa «¿Olvidaste tu contraseña?»). **Hecho para nueva-web-grupo-bavarian.vercel.app; repetir cuando pase al dominio definitivo.**
 4. Crear cada usuario del equipo en Authentication → Users y sumarlo al backoffice:
    `insert into staff (user_id, name) select id, 'Nombre' from auth.users where email = 'mail@grupobavarian.com.ar';`
 5. Redeploy. Desde ese momento el sitio lee el stock de Supabase y `/admin` pide login.
