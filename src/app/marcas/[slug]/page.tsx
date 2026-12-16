@@ -34,7 +34,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
           <nav aria-label="Ruta" className="text-[13px] text-white/70">
             <Link href="/" className="hover:text-white">Inicio</Link> <span aria-hidden>/</span> <span className="text-white">{b.name}</span>
           </nav>
-          <div className="mt-6 h-1 w-16" style={{ background: b.accent === "#173440" ? "#FFFFFF" : b.accent }} aria-hidden />
+          <Image src={b.logo} alt="" width={400} height={200} priority className="mt-6 h-20 w-40 rounded-[14px] object-cover shadow-lg md:h-24 md:w-48" />
           <h1 className="t-display mt-5">{b.dealerName}</h1>
           <p className="t-body-l mt-3 max-w-[560px] text-white/85">{b.tagline}</p>
           <div className="mt-8 flex flex-wrap gap-3">

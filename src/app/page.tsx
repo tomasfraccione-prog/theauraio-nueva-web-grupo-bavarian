@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import FeaturedMonth from "@/components/FeaturedMonth";
 import HeroTitle from "@/components/HeroTitle";
+import Strip from "@/components/Strip";
+import { CategoryIcon } from "@/components/icons";
 import LeadForm from "@/components/LeadForm";
 import SearchBox from "@/components/SearchBox";
 import VehicleCard from "@/components/VehicleCard";
-import { BRANCHES, BRANDS, CATEGORIES, FAMILY, REVIEWS, SITE } from "@/lib/catalog";
+import { BRANCHES, BRANDS, CATEGORIES, FAMILY, REVIEWS, SITE, getBrand } from "@/lib/catalog";
 import { waLink } from "@/lib/format";
 import { getAllVehicles, getVehicles, makesWithCount } from "@/lib/vehicles";
 
@@ -13,9 +16,15 @@ const mapsLink = (street: string, zone: string) =>
 
 export default async function Home() {
   const all = await getAllVehicles();
-  const featured = (await getVehicles({ orden: "destacados" })).filter((v) => v.featured).slice(0, 4);
+  const ordered = await getVehicles({ orden: "destacados" });
+  const nuevos = ordered.filter((v) => v.condition === "0km");
+  const usados = ordered.filter((v) => v.condition === "usado");
+  // Destacado del mes: Honda City Hatchback EXL (definido por el cliente).
+  const city = all.find((v) => v.model === "City Hatchback" && v.version === "EXL");
+  const featuredMonth = city ? [{ vehicle: city, image: "/img/autos/destacado-city.webp", brandName: getBrand(city.brandSlug)?.dealerName ?? city.make }] : [];
   const makes = makesWithCount(all);
-  const items = all.map((v) => ({ c: v.condition, m: makes.find((m) => m.name === v.make)!.slug, k: v.category }));
+  const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const items = all.map((v) => ({ c: v.condition, m: makes.find((m) => m.name === v.make)!.slug, k: v.category, t: norm(`${v.make} ${v.model} ${v.version} ${v.year}`) }));
   const catCount = (slug: string) => all.filter((v) => v.category === slug).length;
 
   return (
@@ -42,15 +51,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Marcas (chips) */}
+      {/* Marcas (logos oficiales) */}
       <section aria-labelledby="marcas-chips" className="bg-off-white">
-        <div className="wrap py-10 md:py-12">
-          <h2 id="marcas-chips" className="t-label text-gray-text">Marcas</h2>
-          <ul className="mt-4 grid grid-cols-3 gap-3 md:grid-cols-6 md:gap-4">
+        <div className="wrap pt-10 md:pt-12">
+          <h2 id="marcas-chips" className="t-label text-gray-text">Nuestras marcas</h2>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 md:gap-4">
             {BRANDS.map((b) => (
               <li key={b.slug}>
-                <Link href={`/marcas/${b.slug}`} className="flex h-16 items-center justify-center rounded-[8px] bg-white text-[16px] font-bold transition hover:bg-black hover:text-white md:h-20 md:text-[18px]">
-                  {b.name}
+                <Link href={`/marcas/${b.slug}`} className="group block overflow-hidden rounded-[16px] ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]">
+                  <Image src={b.logo} alt={b.dealerName} width={400} height={200} className="h-auto w-full" />
                 </Link>
               </li>
             ))}
@@ -58,41 +67,50 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Destacados */}
-      <section className="bg-off-white">
-        <div className="wrap pb-16 md:pb-24">
-          <div className="flex items-end justify-between gap-6">
-            <h2 className="t-h2">Destacados del stock</h2>
-            <Link href="/autos" className="hidden text-[15px] font-semibold underline underline-offset-4 md:inline">Ver los {all.length} autos</Link>
+      <FeaturedMonth items={featuredMonth} />
+
+      {/* Franja 0 km (prioridad) */}
+      <Strip title="0 km" subtitle="Toda la línea de nuestras seis marcas, para ver y probar en el showroom." href="/autos?condicion=0km" hrefLabel={`Ver los ${nuevos.length} 0 km`}>
+        {nuevos.map((v, i) => (
+          <div key={v.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-60px)/4)]">
+            <VehicleCard v={v} priority={i < 2} />
           </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((v, i) => (
-              <VehicleCard key={v.id} v={v} priority={i < 2} />
-            ))}
+        ))}
+      </Strip>
+
+      {/* Franja usados */}
+      <Strip title="Usados seleccionados" subtitle="Unidades revisadas por nuestro equipo, con la documentación al día." href="/autos?condicion=usado" hrefLabel={`Ver los ${usados.length} usados`} tone="white">
+        {usados.map((v) => (
+          <div key={v.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-60px)/4)]">
+            <VehicleCard v={v} />
           </div>
-          <Link href="/autos" className="btn btn-outline mt-8 w-full md:hidden">Ver los {all.length} autos</Link>
-        </div>
-      </section>
+        ))}
+      </Strip>
 
       {/* Categorías */}
-      <section className="bg-white">
-        <div className="wrap py-16 md:py-24">
+      <section className="bg-off-white">
+        <div className="wrap py-14 md:py-20">
           <h2 className="t-h2">Buscá por tipo de auto</h2>
           <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 md:gap-4">
             {CATEGORIES.map((c) => {
               const n = catCount(c.slug);
+              const inner = (
+                <>
+                  <span className={`flex h-20 w-28 items-center justify-center rounded-full ${n ? "bg-off-white text-black group-hover:bg-black group-hover:text-white" : "bg-off-white text-gray-text"} transition`}>
+                    <CategoryIcon slug={c.slug} className="w-16" />
+                  </span>
+                  <span className="mt-4 text-[16px] font-bold leading-tight">{c.name}</span>
+                  <span className="mt-1 text-[13px] text-gray-text">{n ? `${n} ${n === 1 ? "auto" : "autos"}` : "Sin stock por ahora"}</span>
+                </>
+              );
               return (
                 <li key={c.slug}>
                   {n > 0 ? (
-                    <Link href={`/autos?categoria=${c.slug}`} className="flex h-full flex-col justify-between gap-6 rounded-[8px] border border-gray-line p-5 transition hover:border-black">
-                      <span className="text-[17px] font-bold">{c.name}</span>
-                      <span className="text-[14px] text-gray-text">{n} {n === 1 ? "auto" : "autos"}</span>
+                    <Link href={`/autos?categoria=${c.slug}`} className="group flex h-full flex-col items-center rounded-[28px] bg-white px-4 py-6 text-center transition hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)]">
+                      {inner}
                     </Link>
                   ) : (
-                    <div className="flex h-full flex-col justify-between gap-6 rounded-[8px] border border-gray-line p-5 text-gray-text">
-                      <span className="text-[17px] font-bold">{c.name}</span>
-                      <span className="text-[14px]">Sin stock por ahora</span>
-                    </div>
+                    <div className="flex h-full flex-col items-center rounded-[28px] bg-white/60 px-4 py-6 text-center">{inner}</div>
                   )}
                 </li>
               );
@@ -127,10 +145,8 @@ export default async function Home() {
                     </div>
                   )}
                   <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-3 w-3 rounded-full" style={{ background: b.accent }} aria-hidden />
-                      <h3 className="t-h3">{b.dealerName}</h3>
-                    </div>
+                    <h3 className="sr-only">{b.dealerName}</h3>
+                    <Image src={b.logo} alt="" width={400} height={200} className="h-14 w-28 rounded-[10px] object-cover" />
                     <ul className="mt-3 space-y-1 text-[14px] text-gray-text">
                       {branches.map((x) => (
                         <li key={x.id}>{x.street} · {x.zone}</li>
@@ -164,7 +180,7 @@ export default async function Home() {
             {FAMILY.map((p) => (
               <li key={p.name}>
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[8px] bg-black">
-                  <Image src={p.photo} alt={p.name} fill sizes="(min-width: 1024px) 260px, 33vw" className="object-cover grayscale" />
+                  <Image src={p.photo} alt={p.name} fill sizes="(min-width: 1024px) 260px, 33vw" className="object-cover" />
                 </div>
                 <p className="mt-3 text-[15px] font-bold md:text-[17px]">{p.name}</p>
                 <p className="text-[13px] text-white/60 md:text-[14px]">{p.role}</p>

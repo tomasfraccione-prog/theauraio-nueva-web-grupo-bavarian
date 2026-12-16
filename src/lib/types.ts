@@ -31,6 +31,8 @@ export interface Brand {
   onAccent: string;
   instagram?: string;
   heroImage?: string;
+  /** Lockup oficial del styleguide (tile 2:1 con su fondo). */
+  logo: string;
   tagline: string;
 }
 

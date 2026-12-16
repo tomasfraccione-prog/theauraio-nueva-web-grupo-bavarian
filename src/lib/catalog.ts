@@ -14,6 +14,7 @@ export const SITE = {
 export const BRANDS: Brand[] = [
   {
     slug: "honda",
+    logo: "/img/marcas/honda.webp",
     name: "Honda",
     dealerName: "Honda Bavarian",
     accent: "#CC0000",
@@ -24,6 +25,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "hyundai",
+    logo: "/img/marcas/hyundai.webp",
     name: "Hyundai",
     dealerName: "Hyundai Guini",
     accent: "#002C5F",
@@ -34,6 +36,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "jetour",
+    logo: "/img/marcas/jetour.webp",
     name: "Jetour",
     dealerName: "Jetour Guini",
     accent: "#4DFCFF",
@@ -44,6 +47,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "gac",
+    logo: "/img/marcas/gac.webp",
     name: "GAC",
     dealerName: "GAC Guini",
     accent: "#EB0A1E",
@@ -54,6 +58,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "dongfeng",
+    logo: "/img/marcas/dongfeng.webp",
     name: "Dongfeng",
     dealerName: "Dongfeng Guini",
     accent: "#ED1C24",
@@ -64,6 +69,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "geely",
+    logo: "/img/marcas/geely.webp",
     name: "Geely",
     dealerName: "Geely",
     // Geely todavía no tiene paleta definida: se usa el azul institucional.

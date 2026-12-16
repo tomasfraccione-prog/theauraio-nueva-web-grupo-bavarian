@@ -3,6 +3,7 @@ import { FUEL_LABEL, TRANSMISSION_LABEL, getBranch } from "@/lib/catalog";
 import { formatKm, formatPrice, vehicleWaText, waLink } from "@/lib/format";
 import type { Vehicle } from "@/lib/types";
 import VehiclePhoto from "./VehiclePhoto";
+import { WhatsAppIcon } from "./icons";
 
 export default function VehicleCard({ v, priority = false }: { v: Vehicle; priority?: boolean }) {
   const branch = getBranch(v.branchId);
@@ -35,10 +36,10 @@ export default function VehicleCard({ v, priority = false }: { v: Vehicle; prior
         <div className="mt-auto pt-5">
           <p className="text-[20px] font-bold">{formatPrice(v)}</p>
           {branch && <p className="mt-1 text-[13px] text-gray-text">{branch.name} · {branch.zone}</p>}
-          <div className="relative z-10 mt-4 flex gap-2">
-            <Link href={href} className="btn btn-dark flex-1 px-4">Ver auto</Link>
-            <a href={waLink(vehicleWaText(v))} target="_blank" rel="noopener" className="btn btn-wa px-4" aria-label={`Consultar por WhatsApp sobre ${v.make} ${v.model}`}>
-              Consultar
+          <div className="relative z-10 mt-4 grid grid-cols-[2fr_3fr] gap-2">
+            <Link href={href} className="btn btn-dark px-3">Ver auto</Link>
+            <a href={waLink(vehicleWaText(v))} target="_blank" rel="noopener" className="btn btn-wa-solid px-3" aria-label={`Consultar por WhatsApp sobre ${v.make} ${v.model}`}>
+              <WhatsAppIcon size={16} /> Consultar
             </a>
           </div>
         </div>
