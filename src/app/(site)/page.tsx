@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import FeaturedMonth from "@/components/FeaturedMonth";
 import HeroTitle from "@/components/HeroTitle";
-import Strip from "@/components/Strip";
-import { CategoryIcon } from "@/components/icons";
+import { BrandShowcase, CategoryShowcase, HeroSearch, ReviewsCarousel, type SearchItem } from "@/components/HomeShowcases";
 import LeadForm from "@/components/LeadForm";
-import SearchBox from "@/components/SearchBox";
+import Strip from "@/components/Strip";
 import VehicleCard from "@/components/VehicleCard";
+import { Icon, WhatsAppIcon, type IconName } from "@/components/icons";
 import { BRANCHES, BRANDS, CATEGORIES, FAMILY, REVIEWS, SITE, getBrand } from "@/lib/catalog";
 import { waLink } from "@/lib/format";
-import { getAllVehicles, getVehicles, makesWithCount } from "@/lib/vehicles";
+import { getAllVehicles, getVehicles, makesWithCount, modelSlug } from "@/lib/vehicles";
 
 const mapsLink = (street: string, zone: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street}, ${zone}, Buenos Aires`)}`;
@@ -17,68 +17,104 @@ const mapsLink = (street: string, zone: string) =>
 export default async function Home() {
   const all = await getAllVehicles();
   const ordered = await getVehicles({ orden: "destacados" });
-  const nuevos = ordered.filter((v) => v.condition === "0km");
   const usados = ordered.filter((v) => v.condition === "usado");
+  const makes = makesWithCount(all);
+
   // Destacado del mes: Honda City Hatchback EXL (definido por el cliente).
   const city = all.find((v) => v.model === "City Hatchback" && v.version === "EXL");
   const featuredMonth = city ? [{ vehicle: city, image: "/img/autos/destacado-city.webp", brandName: getBrand(city.brandSlug)?.dealerName ?? city.make }] : [];
-  const makes = makesWithCount(all);
-  const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const items = all.map((v) => ({ c: v.condition, m: makes.find((m) => m.name === v.make)!.slug, k: v.category, t: norm(`${v.make} ${v.model} ${v.version} ${v.year}`) }));
-  const catCount = (slug: string) => all.filter((v) => v.category === slug).length;
+
+  const items: SearchItem[] = all.map((v) => ({
+    c: v.condition,
+    m: makes.find((m) => m.name === v.make)!.slug,
+    mo: modelSlug(v.model),
+    ml: `${v.make} ${v.model}`,
+    k: v.category,
+  }));
+  const categories = CATEGORIES.filter((c) => all.some((v) => v.category === c.slug));
+
+  // Por tipo: primero los 0 km (prioridad del grupo) y, si faltan, usados.
+  const groups = categories
+    .map((cat) => {
+      const list = ordered.filter((v) => v.category === cat.slug);
+      const sorted = [...list.filter((v) => v.condition === "0km"), ...list.filter((v) => v.condition === "usado")];
+      return { cat, vehicles: sorted.slice(0, 8), total: list.length };
+    })
+    .sort((a, b) => b.total - a.total);
+
+  const byBrand = BRANDS.map((brand) => ({
+    brand,
+    vehicles: ordered.filter((v) => v.brandSlug === brand.slug && v.condition === "0km"),
+  })).filter((b) => b.vehicles.length);
+
+  const showrooms = BRANCHES.filter((b) => b.kind === "ventas" && !b.pending).length;
+  const stats = [
+    { n: "+50", l: "años en el rubro" },
+    { n: String(BRANDS.length), l: "marcas oficiales" },
+    { n: String(showrooms), l: "showrooms en Puerto Madero y Retiro" },
+    { n: String(all.length), l: "autos en stock hoy" },
+  ];
+
+  const values: { icon: IconName; t: string; d: string }[] = [
+    { icon: "seat", t: "Te atienden los dueños", d: "Héctor y Mauro Guini están todos los días en los concesionarios y conocen a cada cliente." },
+    { icon: "wrench", t: "Postventa propia", d: "Centro de servicio en Barracas con repuestos y accesorios originales, para después de la entrega." },
+    { icon: "coins", t: "Financiación y leasing", d: "Un asesor arma con vos las opciones según el auto, el anticipo y la cantidad de cuotas." },
+    { icon: "swap", t: "Tomamos tu usado", d: "Lo cotizamos con fotos por WhatsApp y lo usás como parte de pago de tu próximo auto." },
+  ];
 
   return (
     <>
-      {/* Hero + buscador */}
+      {/* Hero con buscador */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <Image src="/img/showrooms/honda-2.webp" alt="" fill priority sizes="100vw" className="object-cover object-center opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/75 to-navy/10" />
-        <div className="wrap relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-12 lg:py-28">
-          <div className="lg:col-span-7">
-            <p className="t-label text-white/70">Puerto Madero · Retiro</p>
-            <HeroTitle />
-            <p className="t-body-l mt-5 max-w-[520px] text-white/85">
-              Honda, Hyundai, Jetour, GAC, Dongfeng y Geely en un solo lugar, con 0 km, usados seleccionados y postventa propia.
-            </p>
-            <div className="mt-8 hidden gap-3 sm:flex">
-              <Link href="/autos?condicion=0km" className="btn btn-light">Ver 0 km</Link>
-              <Link href="/autos?condicion=usado" className="btn btn-outline-light">Ver usados</Link>
-            </div>
-          </div>
-          <div className="lg:col-span-5 lg:col-start-8">
-            <SearchBox items={items} makes={makes} categories={CATEGORIES.filter((c) => catCount(c.slug) > 0)} />
+        <Image src="/img/showrooms/honda-2.webp" alt="" fill priority sizes="100vw" className="object-cover object-center" />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy/95 via-navy/70 to-navy/20" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-navy/80 to-transparent" />
+        <div className="wrap relative pb-28 pt-14 md:pb-36 md:pt-20 lg:pt-24">
+          <p className="t-label text-white/70">0 km y usados · Puerto Madero y Retiro</p>
+          <HeroTitle />
+          <p className="t-body-l mt-5 max-w-[560px] text-white/85">
+            Honda, Hyundai, Jetour, GAC, Dongfeng y Geely en un solo lugar, con usados seleccionados y postventa propia.
+          </p>
+          <div className="mt-10 max-w-[860px]">
+            <HeroSearch items={items} makes={makes} categories={categories} />
           </div>
         </div>
       </section>
 
-      {/* Marcas (logos oficiales) */}
-      <section aria-labelledby="marcas-chips" className="bg-off-white">
-        <div className="wrap pt-10 md:pt-12">
-          <h2 id="marcas-chips" className="t-label text-gray-text">Nuestras marcas</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 md:gap-4">
-            {BRANDS.map((b) => (
-              <li key={b.slug}>
-                <Link href={`/marcas/${b.slug}`} className="group block overflow-hidden rounded-[16px] ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]">
-                  <Image src={b.logo} alt={b.dealerName} width={400} height={200} className="h-auto w-full" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* Por tipo de auto (pestañas sobre el borde del hero) */}
+      <div className="bg-off-white pb-16 md:pb-24">
+        <CategoryShowcase groups={groups} />
+      </div>
 
       <FeaturedMonth items={featuredMonth} />
 
-      {/* Franja 0 km (prioridad) */}
-      <Strip title="0 km" subtitle="Toda la línea de nuestras seis marcas, para ver y probar en el showroom." href="/autos?condicion=0km" hrefLabel={`Ver los ${nuevos.length} 0 km`}>
-        {nuevos.map((v, i) => (
-          <div key={v.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-60px)/4)]">
-            <VehicleCard v={v} priority={i < 2} />
+      {/* Comprar o entregar el usado */}
+      <section className="bg-off-white">
+        <div className="wrap grid gap-5 py-16 md:grid-cols-2 md:py-24">
+          <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[24px] bg-bavarian-soft p-8 md:p-12">
+            <div className="max-w-[340px]">
+              <h2 className="text-[28px] font-extrabold leading-tight">¿Estás buscando tu próximo auto?</h2>
+              <p className="mt-3 text-graphite">Todo el stock de las seis marcas y los usados seleccionados, con filtros por tipo, año y kilómetros.</p>
+            </div>
+            <Link href="/autos" className="btn btn-dark mt-8 self-start">Ver el stock <Icon name="arrow" size={16} /></Link>
+            <Icon name="car" size={120} strokeWidth={1} className="pointer-events-none absolute -bottom-4 right-6 text-bavarian/25" />
           </div>
-        ))}
-      </Strip>
+          <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[24px] bg-white p-8 md:p-12">
+            <div className="max-w-[340px]">
+              <h2 className="text-[28px] font-extrabold leading-tight">¿Querés entregar tu usado?</h2>
+              <p className="mt-3 text-graphite">Mandanos fotos y datos por WhatsApp, te pasamos una cotización y la usás como parte de pago.</p>
+            </div>
+            <a href={waLink("Hola, quiero cotizar mi usado. Les paso los datos:")} target="_blank" rel="noopener" className="btn btn-wa-solid mt-8 self-start">
+              <WhatsAppIcon size={18} /> Cotizar mi usado
+            </a>
+            <Icon name="swap" size={120} strokeWidth={1} className="pointer-events-none absolute -bottom-4 right-6 text-black/10" />
+          </div>
+        </div>
+      </section>
 
-      {/* Franja usados */}
+      <BrandShowcase brands={byBrand} />
+
+      {/* Usados */}
       <Strip title="Usados seleccionados" subtitle="Unidades revisadas por nuestro equipo, con la documentación al día." href="/autos?condicion=usado" hrefLabel={`Ver los ${usados.length} usados`} tone="white">
         {usados.map((v) => (
           <div key={v.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-60px)/4)]">
@@ -87,78 +123,23 @@ export default async function Home() {
         ))}
       </Strip>
 
-      {/* Categorías */}
+      {/* Lo que importa */}
       <section className="bg-off-white">
-        <div className="wrap py-14 md:py-20">
-          <h2 className="t-h2">Buscá por tipo de auto</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 md:gap-4">
-            {CATEGORIES.map((c) => {
-              const n = catCount(c.slug);
-              const inner = (
-                <>
-                  <span className={`flex h-20 w-28 items-center justify-center rounded-full ${n ? "bg-off-white text-black group-hover:bg-black group-hover:text-white" : "bg-off-white text-gray-text"} transition`}>
-                    <CategoryIcon slug={c.slug} className="w-16" />
-                  </span>
-                  <span className="mt-4 text-[16px] font-bold leading-tight">{c.name}</span>
-                  <span className="mt-1 text-[13px] text-gray-text">{n ? `${n} ${n === 1 ? "auto" : "autos"}` : "Sin stock por ahora"}</span>
-                </>
-              );
-              return (
-                <li key={c.slug}>
-                  {n > 0 ? (
-                    <Link href={`/autos?categoria=${c.slug}`} className="group flex h-full flex-col items-center rounded-[28px] bg-white px-4 py-6 text-center transition hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)]">
-                      {inner}
-                    </Link>
-                  ) : (
-                    <div className="flex h-full flex-col items-center rounded-[28px] bg-white/60 px-4 py-6 text-center">{inner}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* Marcas del grupo */}
-      <section id="marcas" className="scroll-mt-24 bg-off-white">
-        <div className="wrap py-16 md:py-24">
-          <div className="max-w-[720px]">
-            <p className="t-label text-gray-text">{SITE.years} en el rubro</p>
-            <h2 className="t-h1 mt-3">Seis marcas, una misma forma de atender.</h2>
-            <p className="t-body-l mt-4 text-gray-text">
-              Marcas con décadas en el país y marcas recién llegadas, atendidas por el mismo equipo de venta y postventa.
-            </p>
+        <div className="wrap grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="t-h2">Lo que importa cuando comprás un auto</h2>
+            <p className="mt-4 text-gray-text">{SITE.years} de una misma familia en el rubro, con las mismas reglas en las seis marcas.</p>
           </div>
-          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {BRANDS.map((b) => {
-              const branches = BRANCHES.filter((x) => x.brandSlug === b.slug && x.kind === "ventas");
-              return (
-                <li key={b.slug} className="card relative flex flex-col">
-                  {b.heroImage ? (
-                    <div className="relative aspect-[4/3]">
-                      <Image src={b.heroImage} alt={`Showroom de ${b.dealerName}`} fill sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
-                    </div>
-                  ) : (
-                    <div className="flex aspect-[4/3] flex-col justify-end bg-navy p-6 text-white">
-                      <p className="t-label text-white/60">Nueva marca</p>
-                      <p className="mt-2 text-[40px] font-extrabold leading-none">{b.name}</p>
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-6">
-                    <h3 className="sr-only">{b.dealerName}</h3>
-                    <Image src={b.logo} alt="" width={400} height={200} className="h-14 w-28 rounded-[10px] object-cover" />
-                    <ul className="mt-3 space-y-1 text-[14px] text-gray-text">
-                      {branches.map((x) => (
-                        <li key={x.id}>{x.street} · {x.zone}</li>
-                      ))}
-                    </ul>
-                    <Link href={`/marcas/${b.slug}`} className="mt-6 self-start text-[15px] font-semibold underline underline-offset-4 after:absolute after:inset-0">
-                      Ver modelos {b.name}
-                    </Link>
-                  </div>
-                </li>
-              );
-            })}
+          <ul className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+            {values.map((x) => (
+              <li key={x.t}>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bavarian-soft text-bavarian">
+                  <Icon name={x.icon} size={24} />
+                </span>
+                <h3 className="mt-5 text-[18px] font-bold">{x.t}</h3>
+                <p className="mt-2 text-[15px] text-gray-text">{x.d}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -172,14 +153,11 @@ export default async function Home() {
             <p className="t-body-l mt-5 text-white/80">
               La historia empieza con León Guini. Su hijo Héctor fundó el grupo y hoy lo conduce junto a Mauro: {SITE.years.toLowerCase()} de una misma familia en el rubro.
             </p>
-            <p className="mt-4 text-white/70">
-              Los dueños están en los concesionarios, conocen a los clientes y a los equipos de cada marca.
-            </p>
           </div>
           <ul className="grid grid-cols-3 gap-3 md:gap-5 lg:col-span-7">
             {FAMILY.map((p) => (
               <li key={p.name}>
-                <div className="relative aspect-[3/4] overflow-hidden rounded-[8px] bg-black">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-[16px] bg-black">
                   <Image src={p.photo} alt={p.name} fill sizes="(min-width: 1024px) 260px, 33vw" className="object-cover" />
                 </div>
                 <p className="mt-3 text-[15px] font-bold md:text-[17px]">{p.name}</p>
@@ -190,68 +168,52 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Por qué comprar acá */}
-      <section className="bg-white">
-        <div className="wrap py-16 md:py-24">
-          <h2 className="t-h2 max-w-[640px]">Por qué elegir Grupo Bavarian</h2>
-          <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
-            {[
-              { t: "Te atienden los dueños", d: "Héctor y Mauro Guini son los únicos socios del grupo y están todos los días en los concesionarios." },
-              { t: "Postventa propia", d: "Centro de servicio en Barracas con repuestos y accesorios originales: la relación sigue después de la entrega." },
-              { t: "Cinco décadas de oficio", d: "Más de 50 años cumpliendo los estándares de venta y postventa de fabricantes internacionales." },
-            ].map((x) => (
-              <li key={x.t} className="border-t border-black pt-6">
-                <h3 className="t-h3">{x.t}</h3>
-                <p className="mt-3 text-gray-text">{x.d}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Financiación y usados */}
-      <section id="financiacion" className="scroll-mt-24 bg-off-white">
-        <div className="wrap grid gap-5 py-16 md:py-24 lg:grid-cols-2">
-          <div className="flex flex-col rounded-[8px] bg-bavarian p-8 text-white md:p-12">
-            <p className="t-label text-white/60">Financiación</p>
-            <h2 className="t-h2 mt-3">Financiación y leasing para 0 km y usados.</h2>
-            <p className="t-body-l mt-4 text-white/80">Un asesor revisa con vos las opciones según el auto, el anticipo y la cantidad de cuotas.</p>
-            <a href={waLink("Hola, quiero consultar opciones de financiación.")} target="_blank" rel="noopener" className="btn btn-light mt-8 self-start">
-              Consultar financiación
-            </a>
+      {/* Financiación */}
+      <section id="financiacion" className="scroll-mt-24 bg-white">
+        <div className="wrap grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2 lg:gap-16">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[24px]">
+            <Image src="/img/showrooms/hyundai-2.webp" alt="Showroom de Hyundai Guini en Puerto Madero" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
           </div>
-          <div className="flex flex-col rounded-[8px] bg-black p-8 text-white md:p-12">
-            <p className="t-label text-white/60">Tu usado</p>
-            <h2 className="t-h2 mt-3">Tomamos tu usado como parte de pago.</h2>
-            <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-              {["Mandanos fotos y datos por WhatsApp.", "Te pasamos una cotización.", "La usás para tu próximo auto."].map((s, i) => (
-                <li key={s} className="rounded-[8px] bg-white/5 p-4">
-                  <span className="text-[13px] font-bold text-white/50">0{i + 1}</span>
-                  <p className="mt-2 text-[15px] leading-snug">{s}</p>
-                </li>
-              ))}
-            </ol>
-            <a href={waLink("Hola, quiero cotizar mi usado. Les paso los datos:")} target="_blank" rel="noopener" className="btn btn-outline-light mt-8 self-start">
-              Cotizar mi usado
-            </a>
+          <div>
+            <p className="t-label text-gray-text">Financiación</p>
+            <h2 className="t-h1 mt-3">Financiación y leasing para 0 km y usados.</h2>
+            <p className="t-body-l mt-5 text-graphite">
+              Un asesor revisa con vos las opciones según el auto, el anticipo y la cantidad de cuotas. En cada ficha podés simular la cuota antes de consultar.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={waLink("Hola, quiero consultar opciones de financiación.")} target="_blank" rel="noopener" className="btn btn-dark">Consultar financiación <Icon name="arrow" size={16} /></a>
+              <Link href="/autos" className="btn btn-outline">Elegir un auto</Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Reseñas */}
+      {/* Números */}
+      <section className="border-y border-gray-line bg-off-white">
+        <ul className="wrap grid grid-cols-2 gap-y-10 py-14 text-center md:grid-cols-4 md:py-16">
+          {stats.map((s) => (
+            <li key={s.l}>
+              <p className="text-[40px] font-extrabold leading-none md:text-[52px]">{s.n}</p>
+              <p className="mx-auto mt-3 max-w-[200px] text-[13px] font-semibold uppercase tracking-[0.06em] text-gray-text">{s.l}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ReviewsCarousel reviews={REVIEWS} />
+
+      {/* Marcas */}
       <section className="bg-white">
-        <div className="wrap py-16 md:py-24">
-          <h2 className="t-h2">Lo que dicen nuestros clientes</h2>
-          <p className="mt-3 text-gray-text">Reseñas de Google de clientes que compraron en nuestros concesionarios.</p>
-          <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-            {REVIEWS.map((r) => (
-              <li key={r.author} className="w-[85%] shrink-0 snap-start rounded-[8px] bg-off-white p-6 md:w-auto">
-                <p className="text-[15px] tracking-[0.2em] text-black" aria-label="5 de 5 estrellas">★★★★★</p>
-                <blockquote className="mt-3 text-[15px] leading-relaxed text-graphite">“{r.text}”</blockquote>
-                <div className="mt-5 flex items-center gap-3">
-                  <Image src={r.photo} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
-                  <p className="text-[14px] font-semibold">{r.author} <span className="font-normal text-gray-text">· Google</span></p>
-                </div>
+        <div className="wrap pb-16 md:pb-24">
+          <div className="flex items-end justify-between gap-6">
+            <h2 className="t-h2">Explorá nuestras marcas</h2>
+          </div>
+          <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {BRANDS.map((b) => (
+              <li key={b.slug}>
+                <Link href={`/marcas/${b.slug}`} className="group block overflow-hidden rounded-[16px] ring-1 ring-black/10 transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]">
+                  <Image src={b.logo} alt={b.dealerName} width={400} height={200} className="h-auto w-full" />
+                </Link>
               </li>
             ))}
           </ul>
@@ -279,8 +241,8 @@ export default async function Home() {
                         {b.services && <p className="text-[13px] text-gray-text">{b.services.join(" · ")}</p>}
                       </div>
                       {!b.pending && (
-                        <a href={mapsLink(b.street, b.zone)} target="_blank" rel="noopener" className="shrink-0 text-[14px] font-semibold underline underline-offset-4">
-                          Cómo llegar
+                        <a href={mapsLink(b.street, b.zone)} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-bavarian hover:underline">
+                          Cómo llegar <Icon name="arrow" size={15} />
                         </a>
                       )}
                     </li>
@@ -289,6 +251,16 @@ export default async function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Franja de contacto */}
+      <section className="bg-bavarian text-white">
+        <div className="wrap flex flex-col items-start justify-between gap-6 py-10 md:flex-row md:items-center">
+          <p className="text-[24px] font-bold md:text-[28px]">¿Tenés una consulta? Escribinos.</p>
+          <a href={waLink("Hola, quiero hacer una consulta.")} target="_blank" rel="noopener" className="btn btn-wa-solid">
+            <WhatsAppIcon size={18} /> Escribir por WhatsApp
+          </a>
         </div>
       </section>
 
@@ -307,4 +279,3 @@ export default async function Home() {
     </>
   );
 }
-

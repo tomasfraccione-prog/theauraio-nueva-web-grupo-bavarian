@@ -13,7 +13,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <p className="wrap py-2">Prototipo para revisión · El stock, los precios y el WhatsApp son de ejemplo</p>
         </div>
         <Header />
-        <main id="contenido">{children}</main>
+        <div className="bg-black">
+          <main id="contenido" className="overflow-hidden rounded-t-[28px] rounded-b-[28px] bg-off-white md:rounded-t-[48px] md:rounded-b-[64px]">
+            {children}
+          </main>
+        </div>
         <Footer />
         <a
           href={waLink("Hola, quiero hacer una consulta.")}

@@ -19,6 +19,7 @@ async function source(): Promise<Vehicle[]> {
   return SAMPLE_VEHICLES.filter((v) => v.status === "publicado" || v.status === "reservado");
 }
 
+export const modelSlug = (m: string) => norm(m).replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 export function applyFilters(list: Vehicle[], f: VehicleFilters): Vehicle[] {
@@ -28,7 +29,11 @@ export function applyFilters(list: Vehicle[], f: VehicleFilters): Vehicle[] {
     if (f.categoria?.length && !f.categoria.includes(v.category)) return false;
     if (f.combustible?.length && !f.combustible.includes(v.fuel)) return false;
     if (f.transmision && v.transmission !== f.transmision) return false;
+    if (f.modelo && modelSlug(v.model) !== f.modelo) return false;
     if (f.anioDesde && v.year < f.anioDesde) return false;
+    if (f.anioHasta && v.year > f.anioHasta) return false;
+    if (f.sucursal && v.branchId !== f.sucursal) return false;
+    if (f.precioDesde && (v.price === null || v.price < f.precioDesde)) return false;
     if (f.kmHasta !== undefined && v.km > f.kmHasta) return false;
     if (f.precioHasta && (v.price === null || v.price > f.precioHasta)) return false;
     if (f.q) {
@@ -114,7 +119,11 @@ export function parseFilters(sp: SP): VehicleFilters {
     categoria: many(sp.categoria) as CategorySlug[] | undefined,
     combustible: many(sp.combustible) as Fuel[] | undefined,
     transmision: transmision === "automatica" || transmision === "manual" ? (transmision as Transmission) : undefined,
+    modelo: one(sp.modelo) || undefined,
     anioDesde: num(sp.anio),
+    anioHasta: num(sp.anioHasta),
+    precioDesde: num(sp.precioDesde),
+    sucursal: one(sp.sucursal) || undefined,
     kmHasta: num(sp.km),
     precioHasta: num(sp.precio),
     q: one(sp.q)?.trim() || undefined,

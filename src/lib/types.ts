@@ -96,9 +96,13 @@ export interface VehicleFilters {
   categoria?: CategorySlug[];
   combustible?: Fuel[];
   transmision?: Transmission;
+  modelo?: string;
   anioDesde?: number;
+  anioHasta?: number;
   kmHasta?: number;
+  precioDesde?: number;
   precioHasta?: number;
+  sucursal?: string;
   q?: string;
   orden?: SortKey;
 }
