@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import FeaturedMonth from "@/components/FeaturedMonth";
 import HeroTitle from "@/components/HeroTitle";
+import HeroVideo from "@/components/HeroVideo";
 import { BrandShowcase, CategoryShowcase, HeroSearch, ReviewsCarousel, type SearchItem } from "@/components/HomeShowcases";
 import LeadForm from "@/components/LeadForm";
 import Strip from "@/components/Strip";
@@ -66,10 +67,11 @@ export default async function Home() {
     <>
       {/* Hero con buscador */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <Image src="/img/showrooms/honda-2.webp" alt="" fill priority sizes="100vw" className="object-cover object-center" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy/95 via-navy/70 to-navy/20" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-navy/80 to-transparent" />
-        <div className="wrap relative pb-28 pt-14 md:pb-36 md:pt-20 lg:pt-24">
+        <HeroVideo />
+        {/* Degradé para que el texto se lea sobre tomas claras */}
+        <div className="absolute inset-0 bg-gradient-to-b from-navy/85 via-navy/55 to-navy/90 md:bg-gradient-to-r md:from-navy/90 md:via-navy/60 md:to-navy/10" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-navy/85 to-transparent" />
+        <div className="wrap relative flex min-h-[calc(100svh-72px)] flex-col justify-center pb-28 pt-14 md:min-h-[640px] md:pb-36 md:pt-20 lg:min-h-[720px] lg:pt-24">
           <p className="t-label text-white/70">0 km y usados · Puerto Madero y Retiro</p>
           <HeroTitle />
           <p className="t-body-l mt-5 max-w-[560px] text-white/85">
